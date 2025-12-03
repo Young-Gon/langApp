@@ -5,11 +5,11 @@
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import { useRef } from 'react';
+import { Animated, PanResponder, StatusBar, StyleSheet, useColorScheme } from 'react-native';
 import {
   SafeAreaProvider,
-  useSafeAreaInsets,
+  SafeAreaView
 } from 'react-native-safe-area-context';
 
 function App() {
@@ -24,15 +24,36 @@ function App() {
 }
 
 function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+  const pan = useRef(new Animated.ValueXY()).current;
+  const panResponder = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onPanResponderGrant(e, gestureState) {
+      pan.setOffset({
+        x: pan.x._value,
+        y: pan.y._value
+      });
+    },
+    onPanResponderMove: Animated.event([
+      null, { dx: pan.x, dy: pan.y }
+    ]),
+    onPanResponderRelease: () => {      
+      pan.flattenOffset();
+    }
+  })).current;
 
   return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
+    <SafeAreaView style={styles.container}>
+        <Animated.View
+          {...panResponder.panHandlers}
+          style={{
+            width: 200,
+            height: 200,
+            backgroundColor: 'tomato',
+            transform: pan.getTranslateTransform(),
+          }}
+        >
+        </Animated.View>
+    </SafeAreaView>
   );
 }
 
