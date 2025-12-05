@@ -1,4 +1,7 @@
 {
   "name": "langApp",
-  "displayName": "langApp"
+  "displayName": "langApp",
+  "plugins": [
+    "expo-asset"
+  ]
 }
