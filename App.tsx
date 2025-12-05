@@ -5,8 +5,8 @@
  * @format
  */
 import { Ionicons } from '@expo/vector-icons';
-import { useRef } from 'react';
-import { Animated, PanResponder, StatusBar, StyleSheet, useColorScheme } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, PanResponder, StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
 import {
   SafeAreaProvider,
   SafeAreaView
@@ -24,7 +24,10 @@ function App() {
   );
 }
 
+const baseCard = ["home", "heart", "star", "settings", "camera", "globe", "cloud", "bluetooth", "wifi", "battery-charging"]
+
 function AppContent() {
+  const [cards, setCards] = useState(baseCard);
   const scale = useRef(new Animated.Value(1)).current;
   const position = useRef(new Animated.Value(0)).current;
   const rotation = position.interpolate({
@@ -37,6 +40,12 @@ function AppContent() {
     outputRange: [0, 1, 0],
     extrapolate: 'clamp'
   });
+  const zOrder = useRef(new Animated.Value(-20)).current;
+  const zScale = zOrder.interpolate({
+    inputRange: [-20, 0],
+    outputRange: [0.9, 1],
+    extrapolate: 'clamp'
+  });
   const panResponder = useRef(PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onPanResponderGrant() {
@@ -46,11 +55,23 @@ function AppContent() {
       position.setValue(gestureState.dx);
     },
     onPanResponderRelease(event, gestureState) {
-      if(gestureState.dx < -200 || gestureState.dx > 200)
-      Animated.parallel([ onPressOut, goCenter ]).start();
-
+      if (gestureState.dx < 180 && gestureState.dx > -180)
+        Animated.parallel([onPressOut, goCenter]).start();
+      else
+        Animated.timing(zOrder, {
+          duration: 500,
+          toValue: 0,
+          useNativeDriver: true
+        }).start(() => {
+          setCards((prev) => prev.length > 1 ?prev.slice(1):baseCard)
+        });
     },
   }))
+  useEffect(() => {
+    zOrder.setValue(-20);
+    scale.setValue(1);
+    position.setValue(0);
+  }, [cards])
 
   const onPressIn = Animated.spring(scale, {
     toValue: 0.9,
@@ -67,21 +88,50 @@ function AppContent() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <Animated.View style={{
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        position: 'absolute',
+        transform: [{ translateY: zOrder }, { scale: zScale }]
+      }} >
+        {cards.slice(0, cards.length - 1).map((card, index) => (
+          <View
+            key={card}
+            style={{
+              width: 200,
+              height: 200,
+              backgroundColor: 'white',
+              borderColor: 'gray',
+              borderWidth: 2,
+              borderRadius: 10,
+              alignItems: 'center',
+              justifyContent: 'center',
+              position: 'absolute',
+              zIndex: -index,
+              transform: [{ translateY: -20 * (index) }, { scale: 1 - 0.1 * (index) }]
+            }}
+          >
+            <Ionicons name={cards[index + 1] as any} size={72} color="tomato" />
+          </View>
+        ))}
+      </Animated.View>
       <Animated.View
         {...panResponder.current.panHandlers}
         style={{
           width: 200,
           height: 200,
-          backgroundColor: 'tomato',
+          backgroundColor: 'white',
+          borderColor: 'gray',
+          borderWidth: 2,
           borderRadius: 10,
           alignItems: 'center',
           justifyContent: 'center',
-          boxShadow: "1px",
           transform: [{ scale }, { translateX: position }, { rotate: rotation }],
           opacity: transparent
         }}
       >
-        <Ionicons name="home" size={72} color="white" />
+        <Ionicons name={cards[0] as any} size={72} color="tomato" />
       </Animated.View>
     </SafeAreaView>
   );
