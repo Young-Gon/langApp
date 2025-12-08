@@ -1,4 +1,8 @@
 This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+[`@react-native-community/cli`](https://github.com/react-native-community/cli)를 기반으로 만든 [**React Native**](https://reactnative.dev)프로젝트입니다
+에니메이션과 사용자 상호작용을 확인 하실 수 있습니다
+
+https://github.com/user-attachments/assets/eeb03b51-a5bf-4788-9ec7-0f878904e7b3
 
 # Getting Started
 
@@ -6,8 +10,6 @@ This is a new [**React Native**](https://reactnative.dev) project, bootstrapped 
 
 ## Step 1: Start Metro
 
-
-https://github.com/user-attachments/assets/eeb03b51-a5bf-4788-9ec7-0f878904e7b3
 
 
 First, you will need to run **Metro**, the JavaScript build tool for React Native.
